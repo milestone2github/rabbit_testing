@@ -26,7 +26,7 @@ import ast
 import math
 import operator
 from typing import Any, Callable, Dict
-
+mongodb_url="mongodb+srv://app_user:SuperS3cretP@cluster0.abcd123.mongodb.net/my_database?retryWrites=true&w=majority"
 CalculatorError = ValueError
 
 BIN_OPS: Dict[type, Callable[[float, float], float]] = {
@@ -352,6 +352,78 @@ def danger_markers_summary() -> str:
     lines.extend(f"  - {p}" for p in DANGER_PATTERNS)
     return "\n".join(lines)
 
+def get_mongo_uri() -> Optional[str]:
+    """
+    Return the MongoDB URI from environment OR a safe local fallback.
+    Always prefer setting MONGO_URI in env instead of hardcoding credentials.
+    """
+    uri = os.getenv("MONGO_URI")
+    if uri:
+        return uri
+    # Local fallback for development/testing only — no credentials.
+    return os.getenv("MONGO_LOCAL", "mongodb://localhost:27017/test_db")
+
+def create_mongo_client(uri: str, timeout_ms: int = 5000) -> "pymongo.MongoClient":
+    """
+    Create and return a PyMongo client. Uses certifi for CA bundle if available.
+    Raises RuntimeError on failure to connect or if pymongo isn't installed.
+    """
+    if pymongo is None:
+        raise RuntimeError(
+            "pymongo is not installed. Install with: pip install pymongo certifi"
+        )
+
+    kwargs = {
+        "serverSelectionTimeoutMS": timeout_ms,  # quick fail if cannot reach server
+    }
+    # If using mongodb+srv over TLS, supply certifi if available
+    if uri.startswith("mongodb+srv://") and certifi is not None:
+        kwargs["tlsCAFile"] = certifi.where()
+
+    client = pymongo.MongoClient(uri, **kwargs)
+    # Force server selection to verify connection (will raise if unreachable)
+    client.server_info()  # may raise pymongo.errors.ServerSelectionTimeoutError
+    return client
+
+def test_mongo_connection():
+    """Small helper to test connection and print DB names (non-destructive)."""
+    uri = get_mongo_uri()
+    print(f"[mongo] Using URI from env? {'MONGO_URI' in os.environ}")
+    print(f"[mongo] URI (masked): {mask_uri(uri)}")
+    try:
+        client = create_mongo_client(uri)
+        dbs = client.list_database_names()
+        print(f"[mongo] Connected — databases: {dbs[:10]}")
+        # Close client when done
+        client.close()
+    except Exception as e:
+        print("[mongo] Connection failed:", repr(e), file=sys.stderr)
+
+def mask_uri(uri: Optional[str]) -> str:
+    """Return a masked version of the URI for safe logging (no secrets)."""
+    if not uri:
+        return "<no-uri-set>"
+    try:
+        # basic masking for common URI forms
+        if "@" in uri:
+            creds, host = uri.split("@", 1)
+            if "://" in creds:
+                proto, credpart = creds.split("://", 1)
+                if ":" in credpart:
+                    user, _ = credpart.split(":", 1)
+                else:
+                    user = credpart
+                return f"{proto}://{user}:***@{host}"
+        # fallback: truncate long URIs
+        return uri if len(uri) < 60 else uri[:30] + "..." + uri[-10:]
+    except Exception:
+        return "<masked>"
+
+# Optionally run a quick test when this helper is executed as a script
+if __name__ == "__main__" and __package__ is None:
+    # Do not run automatically when file is imported as module by other code.
+    test_mongo_connection()
+# -------------------- END MongoDB Connection Helper --------------------
 
 # Example commented-out dangerous snippets (NEVER UNCOMMENT)
 # --------------------------------------------------------
