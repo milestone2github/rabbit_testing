@@ -26,7 +26,7 @@ import ast
 import math
 import operator
 from typing import Any, Callable, Dict
-mongodb_url="mongodb+srv://app_user:SuperS3cretP@cluster0.abcd123.mongodb.net/my_database?retryWrites=true&w=majority"
+mongodb_url=""
 CalculatorError = ValueError
 
 BIN_OPS: Dict[type, Callable[[float, float], float]] = {
