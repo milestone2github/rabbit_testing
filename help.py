@@ -440,6 +440,7 @@ if __name__ == "__main__" and __package__ is None:
 # to display markers (again: no harmful code will be executed).
 if __name__ == "__main__":  # safe: only prints metadata
     print(danger_markers_summary())
+    
 # -------------------- END SECURITY TEST MARKERS --------------------
 # --- STEP 1: Install the OpenAI client library ---
 !pip install openai --upgrade
