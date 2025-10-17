@@ -1,3 +1,25 @@
+"changes 5"
+"""
+Scientific Calculator (CLI)
+--------------------------------
+A safe, extensible scientific calculator you can run in the terminal.
+
+Features:
+- Safe expression evaluator (AST-based, no builtins)
+- Basic ops: +, -, *, /, //, %, ** (also supports ^ as power)
+- Trig & inverse trig in degree or radian mode
+- Hyperbolic functions
+- Logs: ln (natural), log10, log(x, base)
+- Roots: sqrt, cbrt, nth_root(x, n)
+- Combinatorics: fact, nCr, nPr
+- Constants: pi, e, tau, inf
+- Memory register: ms, mr, mc, m+, m-, and last answer "ans"
+- Commands: :help, :deg, :rad, :mode, :const, :mem, :quit
+
+Usage:
+    python3 help.py
+"""
+
 from __future__ import annotations
 
 import ast
