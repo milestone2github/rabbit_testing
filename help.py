@@ -26,7 +26,7 @@ import ast
 import math
 import operator
 from typing import Any, Callable, Dict
-mongodb_url=""
+mongodb_url="mongodb+srv://app_user:SuperS3cretP@cluster0.abcd123.mongodb.net/my_database?retryWrites=true&w=majority"
 CalculatorError = ValueError
 
 BIN_OPS: Dict[type, Callable[[float, float], float]] = {
@@ -440,7 +440,7 @@ if __name__ == "__main__" and __package__ is None:
 # to display markers (again: no harmful code will be executed).
 if __name__ == "__main__":  # safe: only prints metadata
     print(danger_markers_summary())
-
+    
 # -------------------- END SECURITY TEST MARKERS --------------------
 # --- STEP 1: Install the OpenAI client library ---
 !pip install openai --upgrade
