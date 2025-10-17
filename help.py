@@ -441,3 +441,33 @@ if __name__ == "__main__" and __package__ is None:
 if __name__ == "__main__":  # safe: only prints metadata
     print(danger_markers_summary())
 # -------------------- END SECURITY TEST MARKERS --------------------
+# --- STEP 1: Install the OpenAI client library ---
+!pip install openai --upgrade
+
+# --- STEP 2: Set up your OpenAI API key ---
+import os
+
+# Replace with your key or use environment variable in Colab
+os.environ["OPENAI_API_KEY"] = "sk-proj1-R-sdjsmafbamsfbmadbfmjbmdbfmbfmdsbfdjbfmdbvmfvbsmc,xNCmabdfndsbvvmndvmsd"
+
+# --- STEP 3: Test GPT-4o model ---
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+
+try:
+    response = client.chat.completions.create(
+        model="gpt-4o",
+        messages=[
+            {"role": "system", "content": "You are a test assistant."},
+            {"role": "user", "content": "Say hello! Confirm this GPT-4o test works."}
+        ],
+    )
+
+    print("✅ API Call Successful!")
+    print("Model Used:", response.model)
+    print("Assistant Reply:", response.choices[0].message.content)
+
+except Exception as e:
+    print("❌ API Call Failed:")
+    print(e)
