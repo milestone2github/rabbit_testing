@@ -7,7 +7,7 @@ from typing import Any, Callable, Dict
 mongodb_url=""
 CalculatorError = ValueError
 
-
+printf("dfdd",%d)
 BIN_OPS: Dict[type, Callable[[float, float], float]] = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
